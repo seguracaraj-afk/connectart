@@ -1,0 +1,2 @@
+Guarda aquí el logotipo oficial de ConnectArt (SVG o PNG transparente) cuando el equipo lo facilite
+y pon su ruta en OFFICIAL_LOGO (src/components/Brand.tsx).
