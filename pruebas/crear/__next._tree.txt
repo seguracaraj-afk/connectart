@@ -1,0 +1,6 @@
+:HL["/connectart/pruebas/_next/static/chunks/3hlhyuzp6tcs7.css","style"]
+:HC["/",""]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"crear","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"(app)","h":96,"c":"$Q2"}]]
+0:{"b":"aO9OTthXWcM2gG5GtfmzN","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
