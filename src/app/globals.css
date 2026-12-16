@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   ConnectArt · Design tokens
+   Paleta y tipografía tomadas de la web y el Instagram de ConnectArt (mármol rosa/lavanda/turquesa, Poppins y rótulos condensados).
+   ========================================================================== */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+
+@theme {
+  --color-pink: #F4B5F5;        /* Rosa artístico */
+  --color-turquoise: #40EEF2;   /* Turquesa eléctrico */
+  --color-lavender: #D4B5F5;    /* Lavanda creativo */
+  --color-butter: #F5F5AF;      /* Amarillo pastel */
+  --color-canvas: #FAFAFA;      /* Blanco lienzo */
+  --color-ink: #180D12;         /* Negro tinta */
+  --color-stone: #747178;       /* Gris secundario */
+  --color-mist: #F2EFF4;        /* Gris de superficie */
+  --color-paper: #FFFFFF;
+  --color-night: #120A0E;
+  --color-night-2: #1F161B;
+  --color-night-3: #2B2027;
+  --color-danger: #C0264B;
+  --color-ok: #0E8A6B;
+
+  --font-display: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --font-series: 'Bebas Neue', 'Arial Narrow', sans-serif;
+  --color-violet: #9D7CF0;      /* lavanda intenso de los rótulos de su Instagram */
+
+  --radius-xl2: 1.25rem;
+  --ease-brand: cubic-bezier(.2, .8, .2, 1);
+  --animate-rise: rise .5s var(--ease-brand) both;
+  --animate-stroke: stroke 1.4s var(--ease-brand) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes stroke { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+
+/* Colores semánticos (cambian con el tema) */
+:root {
+  color-scheme: light;
+  --bg: var(--color-canvas); --surface: var(--color-paper); --surface-2: var(--color-mist);
+  --fg: var(--color-ink); --muted: var(--color-stone); --line: #E7E2EA; --focus: var(--color-ink);
+}
+[data-theme=dark] {
+  color-scheme: dark;
+  --bg: var(--color-night); --surface: var(--color-night-2); --surface-2: var(--color-night-3);
+  --fg: var(--color-canvas); --muted: #B3ADB6; --line: #3A2E35; --focus: var(--color-turquoise);
+}
+
+@layer base {
+  * { min-width: 0; }
+  html { -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 800; line-height: 1.05; letter-spacing: -0.025em; }
+  :focus-visible { outline: 2.5px solid var(--focus); outline-offset: 3px; border-radius: 10px; }
+  input, select, textarea { font-size: 16px; }
+  ::selection { background: var(--color-turquoise); color: var(--color-ink); }
+}
+
+@layer components {
+  .surface { background: var(--surface); }
+  .surface-2 { background: var(--surface-2); }
+  .text-muted { color: var(--muted); }
+  .border-line { border-color: var(--line); }
+  .field { @apply w-full rounded-2xl border px-4 py-3 outline-none transition; background: var(--surface); border-color: var(--line); color: var(--fg); }
+  .field:focus { border-color: var(--fg); }
+  .label { @apply mb-1.5 block text-sm font-medium; color: var(--muted); }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-medium transition active:scale-[.97] disabled:opacity-40 disabled:active:scale-100; }
+  .btn-primary { background: var(--fg); color: var(--bg); }
+  .btn-soft { background: var(--surface-2); color: var(--fg); }
+  .btn-ghost { color: var(--fg); }
+  .btn-ghost:hover { background: var(--surface-2); }
+  .btn-brand { @apply text-ink; background: linear-gradient(110deg, var(--color-pink), var(--color-lavender) 40%, var(--color-turquoise)); }
+  .chip { @apply inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition whitespace-nowrap; border-color: var(--line); background: var(--surface); }
+  .chip[aria-pressed=true], .chip.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .skeleton { background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 50%, var(--surface-2) 75%); background-size: 200% 100%; @apply animate-shimmer rounded-xl2; }
+  .demo-tag { @apply inline-flex items-center rounded-full px-2 py-0.5 text-[12px] font-medium text-ink; background: var(--color-butter); }
+  .scroll-x { @apply flex gap-3 overflow-x-auto pb-2; scrollbar-width: none; scroll-snap-type: x mandatory; }
+  .scroll-x::-webkit-scrollbar { display: none; }
+  .scroll-x > * { scroll-snap-align: start; flex: none; }
+  .caption { @apply text-sm; color: var(--muted); }
+  .series { font-family: var(--font-series); color: var(--color-violet); letter-spacing: 0.01em; line-height: 0.95; }
+  [data-theme=dark] .series { color: var(--color-lavender); }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+[data-motion=reduced] *, [data-motion=reduced] *::before, [data-motion=reduced] *::after { animation: none !important; transition: none !important; }
+
+/* Leaflet */
+.leaflet-container { font-family: var(--font-sans); border-radius: 1.25rem; z-index: 0; }
