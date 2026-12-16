@@ -93,6 +93,7 @@ En el entorno cloud de Claude, Chromium ya está instalado y `@playwright/test` 
 
 ## Problemas conocidos
 - 16-12-2026 · **Arreglado en `desarrollo`, pendiente de pasar a producción con visto bueno:** en algunos Android la barra inferior tapaba las ventanas emergentes (p. ej. «Enviar solicitud»). Solución: portal a `<body>` en `Sheet` (`src/components/ui.tsx`) + prueba de recorrido.
+- 16-12-2026 · **Arreglado en `desarrollo`, pendiente de pasar a producción con visto bueno:** en «Perfil», los botones quedaban pegados a la portada (y en móvil montados sobre ella). Solución: solo la foto sube sobre la portada (`src/app/(app)/perfil/page.tsx`) + prueba de recorrido.
 - Mapa: depende de `tile.openstreetmap.org` (solo apto para prototipo).
 - El logo es una ampliación de 150 px a 512 px: pedir el original en alta resolución (`public/brand/`).
 - `tests/e2e/recorridos.py` (Python, del autor original) apunta a `/usr/bin/google-chrome`; la prueba mantenida es `tests/e2e/humo.spec.ts`.

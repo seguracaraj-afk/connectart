@@ -92,3 +92,19 @@ test('en el móvil se puede enviar una solicitud de colaboración (la barra infe
   await expect(page.getByText('Solicitud enviada')).toBeVisible();
   expect(errores).toEqual([]);
 });
+
+test('en el perfil, los botones quedan separados de la portada', async ({ page }) => {
+  const errores = vigilarErrores(page);
+  await page.goto('entrar/');
+  await page.getByRole('button', { name: 'Entrar con la cuenta de demostración' }).click();
+  await expect(page).toHaveURL(/inicio/);
+  for (const [ruta, boton] of [['perfil/', 'Editar perfil'], ['perfil/?id=p-dani', 'Mensaje']]) {
+    await page.goto(ruta);
+    const portada = page.locator('main section > div').first();
+    const control = page.locator('main section').getByText(boton, { exact: true });
+    await expect(control).toBeVisible();
+    // Se mide hasta que termina la animación de entrada de la pantalla
+    await expect.poll(async () => (await control.boundingBox())!.y - ((await portada.boundingBox())!.y + (await portada.boundingBox())!.height)).toBeGreaterThanOrEqual(16);
+  }
+  expect(errores).toEqual([]);
+});

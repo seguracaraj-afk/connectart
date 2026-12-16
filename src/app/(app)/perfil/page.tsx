@@ -49,9 +49,10 @@ function Profile() {
       <div className="flex items-center justify-between pt-4 lg:hidden"><span className="caption">{mine ? 'Mi perfil' : 'Perfil'}</span>{mine ? <Link href="/ajustes/" className="btn btn-ghost size-11 rounded-full p-0" aria-label="Ajustes"><Settings size={22} /></Link> : <TopActions />}</div>
       <section className="relative mt-3">
         <div className="h-40 overflow-hidden rounded-[28px] sm:h-56">{p.cover ? <img src={p.cover} alt="" className="h-full w-full object-cover" /> : <Art seed={p.seed + 1} kind="fluid" />}</div>
-        <div className="-mt-12 flex flex-wrap items-end gap-4 px-2 sm:-mt-16 sm:px-6">
-          <span className="rounded-full border-4 border-[var(--bg)]"><Avatar profile={p} size={104} /></span>
-          <div className="flex flex-1 flex-wrap justify-end gap-2 pb-1">
+        {/* Solo la foto sube sobre la portada: los botones quedan siempre 20 px por debajo y, si no caben al lado, pasan bajo la foto. */}
+        <div className="flex flex-wrap items-start gap-x-4 px-2 sm:px-6">
+          <span className="-mt-12 rounded-full border-4 border-[var(--bg)] sm:-mt-16"><Avatar profile={p} size={104} /></span>
+          <div className={`ml-auto mt-5 flex flex-wrap justify-end gap-1.5 max-sm:[&>.btn:not(.size-11)]:px-3 sm:gap-2 ${mine ? '' : 'max-[389px]:[&>.btn:not(.size-11)>svg]:hidden max-[339px]:[&>.btn:not(.size-11)]:px-2'}`}>
             {mine ? (<><Link href="/perfil/editar/" className="btn btn-primary"><Pencil size={18} /> Editar perfil</Link><Link href="/crear/obra/" className="btn btn-soft"><Plus size={18} /> Obra</Link></>) : (<>
               <button className="btn btn-primary" disabled={!!conn || blocked} onClick={() => { const r = a().connect(p.id); a().toast(r.ok ? 'Solicitud de conexión enviada' : r.error, r.ok ? 'ok' : 'error'); }}>{conn ? <><UserCheck size={18} />{conn.status === 'aceptada' ? 'Conectados' : 'Pendiente'}</> : <><UserPlus size={18} /> Conectar</>}</button>
               <button className="btn btn-soft" onClick={message} disabled={blocked}><MessageCircle size={18} /> Mensaje</button>
