@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import * as L from 'lucide-react';
 import { useStore } from '@/lib/store';
@@ -69,6 +70,8 @@ export function Loading() {
 }
 
 /** Hoja inferior en móvil, diálogo centrado en escritorio. Cierra con Escape y clic fuera. */
+const noopSubscribe = () => () => {};
+
 export function Sheet({ open, onClose, title, children, wide = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -80,7 +83,11 @@ export function Sheet({ open, onClose, title, children, wide = false }: { open: 
     document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', k); document.body.style.overflow = ''; prev?.focus?.(); };
   }, [open, onClose]);
-  return (
+  // Se dibuja directamente en <body> para quedar siempre por encima de la barra de navegación inferior
+  // (dentro de la página, una animación crea otro «contexto de apilamiento» y la barra tapaba los botones).
+  const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  if (!isClient) return null;
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center">
@@ -96,7 +103,8 @@ export function Sheet({ open, onClose, title, children, wide = false }: { open: 
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 

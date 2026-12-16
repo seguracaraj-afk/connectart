@@ -72,3 +72,23 @@ test('registro de una cuenta nueva y validaciones', async ({ page }) => {
   await expect(page).toHaveURL(/onboarding/);
   expect(errores).toEqual([]);
 });
+
+test('en el móvil se puede enviar una solicitud de colaboración (la barra inferior no tapa el botón)', async ({ page }) => {
+  const errores = vigilarErrores(page);
+  await page.goto('entrar/');
+  await page.getByRole('button', { name: 'Entrar con la cuenta de demostración' }).click();
+  await expect(page).toHaveURL(/inicio/);
+  await page.goto('proyecto/?id=pr-corto');
+  await page.getByRole('button', { name: 'Quiero colaborar' }).click();
+  await page.locator('#m').fill('Hola, me encantaría participar en el proyecto.');
+  // Con la ventana abierta, la barra de navegación inferior (si se ve) debe quedar por debajo, nunca encima
+  const nav = page.getByRole('navigation', { name: 'Navegación principal' });
+  if (await nav.isVisible()) {
+    const r = (await nav.boundingBox())!;
+    const encima = await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('nav'), [r.x + r.width / 2, r.y + r.height / 2]);
+    expect(encima, 'la barra inferior tapa la ventana').toBe(false);
+  }
+  await page.getByRole('button', { name: 'Enviar solicitud' }).click();
+  await expect(page.getByText('Solicitud enviada')).toBeVisible();
+  expect(errores).toEqual([]);
+});
