@@ -55,6 +55,10 @@ Proceso: rama de tema → PR a `desarrollo` (comprobaciones en verde) → el res
 | `NEXT_PUBLIC_STORAGE_SUFFIX` | Sufijo de la base IndexedDB (`-pruebas`) para no mezclar datos con producción |
 | `NEXT_PUBLIC_SUPABASE_*` | Futuro backend (ver `.env.example`) |
 
+## Entorno de Claude
+- Entorno cloud personal «connectart»: permite `seguracaraj-afk.github.io` (revisar la web en vivo) y `{a,b,c}.tile.openstreetmap.org` (mapa); su script de inicio ejecuta `npm ci`.
+- Las subidas de **ramas** funcionan; las de **etiquetas** no (por eso las copias de seguridad son ramas).
+
 ## Comandos
 ```bash
 npm ci                 # instalar dependencias
@@ -69,7 +73,7 @@ En el entorno cloud de Claude, Chromium ya está instalado y `@playwright/test` 
 - Prototipo funcional **sin backend**: todos los datos viven en el navegador (IndexedDB). Datos de demo ficticios marcados «Demo».
 - Registro/inicio de sesión **simulados** (la contraseña no se guarda ni se comprueba). Botón «Activar panel de administración (solo demo)» en Ajustes.
 - Versión publicada antigua (v0.1.0, sin logo oficial) guardada en la rama `copia-seguridad/v0.1.0-publicada` (commit 3a4e151).
-- 16-12-2026: primeras ejecuciones de «Comprobaciones» y «Publicar» en verde; `gh-pages` creada (raíz = v0.1.0 idéntica, `/pruebas/` = desarrollo). **Pendiente:** que el responsable cambie Pages a la rama `gh-pages` (Settings → Pages); la API de Pages no es accesible desde el entorno de Claude.
+- 16-12-2026: primeras ejecuciones de «Comprobaciones» y «Publicar» en verde; `gh-pages` creada (raíz = v0.1.0 idéntica, `/pruebas/` = desarrollo). El responsable cambió Pages a la rama `gh-pages` (16-12-2026) y se verificaron en vivo producción y `/pruebas/` sin errores. La API de Pages no es accesible desde el entorno de Claude: los cambios de ajustes de Pages los hace el responsable.
 - El código fuente (v0.2.0, con logo de Instagram, Poppins y Bebas Neue) se importó en la rama `desarrollo`.
 - El responsable es del equipo de ConnectArt ⇒ autorizado el uso del nombre y el logo.
 
@@ -79,7 +83,7 @@ En el entorno cloud de Claude, Chromium ya está instalado y `@playwright/test` 
 - 16-12-2026 · El repositorio sigue siendo **público** (necesario para Pages gratis); por eso ninguna clave secreta puede ir en el código.
 
 ## Pendiente / hoja de ruta
-1. **Fase 1 (base sólida):** subir rama `desarrollo`, activar Pages desde `gh-pages`, revisar y publicar v0.2.0 en producción.
+1. **Fase 1 (base sólida):** ✅ rama `desarrollo`, ✅ automatizaciones, ✅ Pages desde `gh-pages`. Pendiente: visto bueno del responsable para publicar v0.2.0 en producción (`desarrollo` → `main`).
 2. **Fase 2 (app real):** Supabase (cuentas reales con verificación de correo y recuperación de contraseña, chat en tiempo real, subida de archivos, roles de administrador seguros, copias de seguridad), quitar el botón de admin de demo.
 3. **Fase 3 (mejoras):** proveedor de mapas con plan gratuito (las teselas de openstreetmap.org no permiten uso intensivo), textos legales RGPD, moderación, SEO (ahora `noindex`), dominio propio (de pago, opcional), analítica respetuosa con la privacidad, logo en alta resolución, traducción al inglés.
 
