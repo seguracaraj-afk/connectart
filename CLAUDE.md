@@ -56,7 +56,7 @@ Proceso: rama de tema → PR a `desarrollo` (comprobaciones en verde) → el res
 | `NEXT_PUBLIC_SUPABASE_*` | Futuro backend (ver `.env.example`) |
 
 ## Material promocional
-- 16-12-2026 · Vídeo promocional (1920×1080, ~1 min 54 s) grabado sobre la app real con Playwright y montado con ffmpeg; música original generada por código (sin derechos de terceros). Los guiones viven fuera del repositorio (carpeta temporal de la sesión); si se quiere regenerar tras cambios, guardarlos en `herramientas/video/`.
+- 16-12-2026 · Vídeo promocional (1920×1080, ~1 min 54 s) grabado sobre la app real con Playwright y montado con ffmpeg; música original generada por código (sin derechos de terceros). Guiones para regenerarlo en `herramientas/video/` (ver su LEEME). Estado: entregado al responsable; a la espera de comentarios del equipo.
 
 ## Entorno de Claude
 - Entorno cloud personal «connectart»: permite `seguracaraj-afk.github.io` (revisar la web en vivo) y `{a,b,c}.tile.openstreetmap.org` (mapa); su script de inicio ejecuta `npm ci`.
