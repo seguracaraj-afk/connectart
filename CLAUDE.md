@@ -74,7 +74,7 @@ En el entorno cloud de Claude, Chromium ya está instalado y `@playwright/test` 
 - Registro/inicio de sesión **simulados** (la contraseña no se guarda ni se comprueba). Botón «Activar panel de administración (solo demo)» en Ajustes.
 - Versión publicada antigua (v0.1.0, sin logo oficial) guardada en la rama `copia-seguridad/v0.1.0-publicada` (commit 3a4e151).
 - 16-12-2026: primeras ejecuciones de «Comprobaciones» y «Publicar» en verde; `gh-pages` creada (raíz = v0.1.0 idéntica, `/pruebas/` = desarrollo). El responsable cambió Pages a la rama `gh-pages` (16-12-2026) y se verificaron en vivo producción y `/pruebas/` sin errores. La API de Pages no es accesible desde el entorno de Claude: los cambios de ajustes de Pages los hace el responsable.
-- El código fuente (v0.2.0, con logo de Instagram, Poppins y Bebas Neue) se importó en la rama `desarrollo`.
+- **En producción: v0.2.0** (código fuente con logo de Instagram, Poppins y Bebas Neue), publicada el 16-12-2026.
 - El responsable es del equipo de ConnectArt ⇒ autorizado el uso del nombre y el logo.
 
 ## Decisiones tomadas
@@ -84,7 +84,7 @@ En el entorno cloud de Claude, Chromium ya está instalado y `@playwright/test` 
 - 16-12-2026 · El repositorio sigue siendo **público** (necesario para Pages gratis); por eso ninguna clave secreta puede ir en el código.
 
 ## Pendiente / hoja de ruta
-1. **Fase 1 (base sólida):** ✅ rama `desarrollo`, ✅ automatizaciones, ✅ Pages desde `gh-pages`. Pendiente: visto bueno del responsable para publicar v0.2.0 en producción (`desarrollo` → `main`).
+1. **Fase 1 (base sólida):** ✅ rama `desarrollo`, ✅ automatizaciones, ✅ Pages desde `gh-pages`. ✅ v0.2.0 publicada en producción el 16-12-2026 con el visto bueno del responsable (copia en `copia-seguridad/v0.2.0`). Probada la actualización desde v0.1.0: los datos locales se conservan y la caché antigua se limpia.
 2. **Fase 2 (app real):** Supabase (cuentas reales con verificación de correo y recuperación de contraseña, chat en tiempo real, subida de archivos, roles de administrador seguros, copias de seguridad), quitar el botón de admin de demo.
 3. **Fase 3 (mejoras):** proveedor de mapas con plan gratuito (las teselas de openstreetmap.org no permiten uso intensivo), textos legales RGPD, moderación, SEO (ahora `noindex`), dominio propio (de pago, opcional), analítica respetuosa con la privacidad, logo en alta resolución, traducción al inglés.
 
