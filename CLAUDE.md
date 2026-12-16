@@ -80,6 +80,7 @@ En el entorno cloud de Claude, Chromium ya está instalado y `@playwright/test` 
 ## Decisiones tomadas
 - 16-12-2026 · Alojamiento en **GitHub Pages desde la rama `gh-pages`** generada por Actions (gratis, sin cambiar de proveedor). Versión de pruebas en `/pruebas/` para que el responsable pruebe antes de publicar.
 - 16-12-2026 · Backend previsto: **Supabase (plan gratuito)** — Auth, PostgreSQL con RLS, Storage, Realtime. Pendiente de aprobación y de crear la cuenta.
+- 16-12-2026 · **App móvil:** por ahora solo como PWA instalable desde el navegador (gratis). Publicar en Google Play (25 $ pago único, vía TWA) y App Store (99 $/año, requiere más adaptación) **después de la Fase 2**, con dominio propio. Coste y plan se presentarán antes para su aprobación.
 - 16-12-2026 · El repositorio sigue siendo **público** (necesario para Pages gratis); por eso ninguna clave secreta puede ir en el código.
 
 ## Pendiente / hoja de ruta
