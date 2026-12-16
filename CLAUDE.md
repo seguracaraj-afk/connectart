@@ -15,7 +15,7 @@ Mantener este archivo actualizado con cada decisión importante.
 - Después de cada cambio, darle una forma de **ver y probar** la app (enlace a /pruebas/ o capturas).
 
 ## Reglas permanentes (no negociables)
-1. Conservar siempre una **versión estable y recuperable** (etiquetas `vX.Y.Z` en git).
+1. Conservar siempre una **versión estable y recuperable**: antes de cada publicación en producción, rama `copia-seguridad/vX.Y.Z` apuntando a lo publicado (el proxy del entorno de Claude no deja subir etiquetas git).
 2. Trabajar en **ramas independientes**; nunca directamente en `main`.
 3. **No eliminar funcionalidades** existentes sin autorización expresa.
 4. **No publicar cambios importantes sin probarlos** (comprobaciones + pruebas de navegador en verde).
@@ -30,8 +30,9 @@ Mantener este archivo actualizado con cada decisión importante.
 | `desarrollo` | Versión de pruebas, integra los cambios antes de producción | https://seguracaraj-afk.github.io/connectart/pruebas/ |
 | `claude/<tema>` o `mejora/<tema>` | Cada cambio concreto | — (se fusiona en `desarrollo`) |
 | `gh-pages` | **Generada automáticamente**. No tocar a mano | Es lo que sirve GitHub Pages |
+| `copia-seguridad/*` | Copias recuperables de versiones publicadas. No borrar | — |
 
-Proceso: rama de tema → PR a `desarrollo` (comprobaciones en verde) → el responsable lo prueba en `/pruebas/` → PR `desarrollo` → `main` con su visto bueno → etiqueta de versión.
+Proceso: rama de tema → PR a `desarrollo` (comprobaciones en verde) → el responsable lo prueba en `/pruebas/` → copia de seguridad de `main` → PR `desarrollo` → `main` con su visto bueno.
 
 ## Automatizaciones (GitHub Actions)
 - `.github/workflows/comprobaciones.yml`: en cada push/PR → lint, tipos, pruebas unitarias, compilación y pruebas de recorrido (Playwright, móvil y escritorio).
@@ -67,7 +68,8 @@ En el entorno cloud de Claude, Chromium ya está instalado y `@playwright/test` 
 ## Estado actual (16-12-2026)
 - Prototipo funcional **sin backend**: todos los datos viven en el navegador (IndexedDB). Datos de demo ficticios marcados «Demo».
 - Registro/inicio de sesión **simulados** (la contraseña no se guarda ni se comprueba). Botón «Activar panel de administración (solo demo)» en Ajustes.
-- Versión publicada antigua (v0.1.0, sin logo oficial) guardada en la etiqueta `v0.1.0-publicada`.
+- Versión publicada antigua (v0.1.0, sin logo oficial) guardada en la rama `copia-seguridad/v0.1.0-publicada` (commit 3a4e151).
+- 16-12-2026: primeras ejecuciones de «Comprobaciones» y «Publicar» en verde; `gh-pages` creada (raíz = v0.1.0 idéntica, `/pruebas/` = desarrollo). **Pendiente:** que el responsable cambie Pages a la rama `gh-pages` (Settings → Pages); la API de Pages no es accesible desde el entorno de Claude.
 - El código fuente (v0.2.0, con logo de Instagram, Poppins y Bebas Neue) se importó en la rama `desarrollo`.
 - El responsable es del equipo de ConnectArt ⇒ autorizado el uso del nombre y el logo.
 
