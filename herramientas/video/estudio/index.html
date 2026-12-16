@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Estudio de vídeo ConnectArt</title>
+<style>
+@font-face { font-family: Poppins; font-weight: 400; src: url(fonts/poppins-latin-400-normal.woff2); }
+@font-face { font-family: Poppins; font-weight: 500; src: url(fonts/poppins-latin-500-normal.woff2); }
+@font-face { font-family: Poppins; font-weight: 600; src: url(fonts/poppins-latin-600-normal.woff2); }
+@font-face { font-family: Poppins; font-weight: 700; src: url(fonts/poppins-latin-700-normal.woff2); }
+@font-face { font-family: Poppins; font-weight: 800; src: url(fonts/poppins-latin-800-normal.woff2); }
+@font-face { font-family: Bebas; src: url(fonts/bebas-neue-latin-400-normal.woff2); }
+:root { --ink:#180D12; --canvas:#FAFAFA; --pink:#F4B5F5; --turq:#40EEF2; --lav:#D4B5F5; --yel:#F5F5AF; --violet:#9D7CF0; --muted:#747178; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--canvas); font-family: Poppins, sans-serif; color: var(--ink); }
+
+/* Fondo de mármol en movimiento */
+.bg { position: absolute; inset: 0; overflow: hidden; }
+.blob { position: absolute; border-radius: 50%; filter: blur(110px); opacity: .75; }
+.b1 { width: 900px; height: 900px; background: var(--pink); left: -200px; top: -300px; animation: d1 18s ease-in-out infinite alternate; }
+.b2 { width: 800px; height: 800px; background: var(--turq); right: -250px; bottom: -350px; opacity: .55; animation: d2 22s ease-in-out infinite alternate; }
+.b3 { width: 700px; height: 700px; background: var(--lav); left: 700px; top: 300px; opacity: .6; animation: d3 20s ease-in-out infinite alternate; }
+.b4 { width: 500px; height: 500px; background: var(--yel); right: 300px; top: -150px; opacity: .7; animation: d1 25s ease-in-out infinite alternate-reverse; }
+@keyframes d1 { to { transform: translate(260px, 180px) scale(1.15); } }
+@keyframes d2 { to { transform: translate(-300px, -160px) scale(1.2); } }
+@keyframes d3 { to { transform: translate(-220px, -200px) scale(.9); } }
+.grain { position: absolute; inset: 0; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%); }
+
+/* Marca fija */
+.brand { position: absolute; left: 80px; top: 64px; display: flex; align-items: center; gap: 18px; transition: opacity .8s; }
+.mark { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: 0 6px 24px rgba(24,13,18,.12); }
+.mark img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.32); }
+.word { font-weight: 600; font-size: 26px; letter-spacing: .22em; text-transform: uppercase; }
+.url { position: absolute; left: 80px; bottom: 60px; font-size: 22px; color: var(--muted); font-weight: 500; transition: opacity .8s; }
+
+/* Textos */
+.caption { position: absolute; left: 120px; top: 300px; width: 760px; }
+.caption .kicker { font-family: Bebas; font-size: 40px; letter-spacing: .08em; color: var(--violet); }
+.caption h1 { font-weight: 800; font-size: 84px; line-height: 1.02; letter-spacing: -.02em; margin-top: 10px; }
+.caption.narrow { width: 540px; } .caption.narrow h1 { font-size: 66px; } .caption.narrow p { font-size: 27px; }
+.caption p { font-size: 32px; line-height: 1.4; color: #4a4450; margin-top: 28px; font-weight: 400; }
+.caption .line { display: block; overflow: hidden; }
+.caption .in { display: inline-block; transform: translateY(110%); opacity: 0; transition: transform .9s cubic-bezier(.2,.8,.2,1), opacity .9s; }
+.caption.show .in { transform: none; opacity: 1; }
+.caption.show .d1 { transition-delay: .08s; } .caption.show .d2 { transition-delay: .18s; } .caption.show .d3 { transition-delay: .32s; }
+.caption.hide .in { transform: translateY(-40%); opacity: 0; transition: transform .5s ease-in, opacity .5s; }
+.underline { background: linear-gradient(transparent 72%, var(--turq) 72%, var(--turq) 90%, transparent 90%); }
+
+/* Móvil */
+.phone { position: absolute; left: 1180px; top: 60px; width: 438px; height: 900px; border-radius: 68px; background: var(--ink); padding: 14px; box-shadow: 0 50px 120px rgba(24,13,18,.35), 0 0 0 2px #3a2c33 inset; transition: transform 1.1s cubic-bezier(.2,.8,.2,1), opacity 1s; }
+.phone .screen { position: relative; width: 410px; height: 872px; border-radius: 56px; overflow: hidden; background: #fff; }
+.phone iframe { position: absolute; left: 10px; top: 54px; width: 390px; height: 808px; border: 0; background: #fff; }
+.phone .status { position: absolute; left: 0; right: 0; top: 0; height: 54px; background: #FAFAFA; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: 6px 40px 0 44px; font-size: 16px; font-weight: 600; }
+.phone .status .ic { display: flex; gap: 6px; align-items: center; } .phone .status .ic i { display: block; width: 18px; height: 10px; border-radius: 3px; background: var(--ink); } .phone .status .ic i.s { width: 14px; height: 10px; border-radius: 2px; clip-path: polygon(0 100%, 100% 0, 100% 100%); }
+.phone .island { position: absolute; left: 50%; top: 22px; width: 116px; height: 32px; margin-left: -58px; border-radius: 20px; background: #000; z-index: 6; }
+.layer { position: absolute; inset: 0; transition: opacity .35s ease; z-index: 4; }
+.layer.off { opacity: 0; pointer-events: none; }
+
+/* Capa: mensajería genérica */
+.chat { background: #F2EFF4; display: flex; flex-direction: column; }
+.chat .top { padding: 70px 24px 16px; background: #fff; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid #e7e2ea; }
+.chat .av { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--pink), var(--turq)); display: grid; place-items: center; font-weight: 700; }
+.chat .who b { display: block; font-size: 19px; } .chat .who span { font-size: 14px; color: var(--muted); }
+.chat .msgs { padding: 26px 18px; display: grid; gap: 12px; align-content: start; }
+.bubble { max-width: 330px; padding: 14px 18px; border-radius: 22px 22px 22px 6px; background: #fff; font-size: 17px; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,.06); opacity: 0; transform: translateY(14px) scale(.96); transition: all .5s cubic-bezier(.2,.8,.2,1); }
+.bubble.me { justify-self: end; background: var(--ink); color: #fff; border-radius: 22px 22px 6px 22px; }
+.bubble.on { opacity: 1; transform: none; }
+.bubble .link { display: block; margin-top: 10px; border-radius: 14px; overflow: hidden; background: #F7F4F8; color: var(--ink); }
+.bubble .link .pv { height: 120px; background: linear-gradient(120deg, var(--pink), var(--lav) 45%, var(--turq)); display: grid; place-items: center; }
+.bubble .link .pv img { width: 72px; height: 72px; border-radius: 50%; background: #fff; object-fit: cover; }
+.bubble .link .t { padding: 10px 14px; font-size: 15px; } .bubble .link .t b { display: block; } .bubble .link .t u { color: #5b46c4; font-size: 13px; white-space: nowrap; }
+.chat .typing { margin-top: auto; margin: auto 14px 26px; height: 52px; border-radius: 26px; background: #fff; }
+
+/* Capa: pantalla de inicio del móvil */
+.home { background: linear-gradient(160deg, #f9d7fa 0%, #e6d6fb 40%, #b8f6f8 100%); padding: 110px 34px 0; }
+.home .clock { text-align: center; font-weight: 300; font-size: 76px; color: #fff; text-shadow: 0 2px 20px rgba(0,0,0,.08); font-weight: 500; }
+.home .date { text-align: center; color: #fff; font-size: 18px; margin-top: -4px; font-weight: 500; }
+.home .grid { margin-top: 90px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px 18px; }
+.app { display: grid; justify-items: center; gap: 7px; font-size: 13px; color: #fff; font-weight: 500; text-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.app i { width: 66px; height: 66px; border-radius: 17px; display: block; background: rgba(255,255,255,.5); box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.app img { width: 66px; height: 66px; border-radius: 17px; box-shadow: 0 6px 18px rgba(24,13,18,.25); }
+.dock { position: absolute; left: 18px; right: 18px; bottom: 22px; height: 96px; border-radius: 34px; background: rgba(255,255,255,.35); backdrop-filter: blur(12px); display: flex; justify-content: space-around; align-items: center; }
+.dock i { width: 62px; height: 62px; border-radius: 16px; background: rgba(255,255,255,.6); display: block; }
+
+/* Navegador de escritorio */
+.browser { position: absolute; left: 700px; top: 170px; width: 1123px; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 50px 120px rgba(24,13,18,.3); transition: transform 1.1s cubic-bezier(.2,.8,.2,1), opacity 1s; }
+.browser .bar { height: 52px; background: #F2EFF4; display: flex; align-items: center; gap: 10px; padding: 0 18px; }
+.browser .bar i { width: 14px; height: 14px; border-radius: 50%; display: block; }
+.browser .addr { margin-left: 24px; flex: 1; height: 32px; border-radius: 16px; background: #fff; font-size: 15px; color: #4a4450; display: flex; align-items: center; padding: 0 16px; gap: 8px; }
+.browser .vp { position: relative; width: 1123px; height: 702px; overflow: hidden; }
+.browser iframe { width: 1440px; height: 900px; border: 0; transform: scale(.78); transform-origin: 0 0; }
+
+/* Tarjeta de título */
+.title { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; transition: opacity .9s; }
+.title .stack { display: grid; justify-items: center; gap: 26px; }
+.title .bigmark { width: 250px; height: 250px; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: 0 30px 80px rgba(157,124,240,.35); transform: scale(.6); opacity: 0; transition: transform 1.4s cubic-bezier(.2,.9,.2,1.1), opacity 1s; }
+.title .bigmark img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.32); }
+.title .bigword { text-transform: uppercase; font-weight: 600; font-size: 64px; letter-spacing: .3em; margin-right: -.3em; opacity: 0; transform: translateY(20px); transition: all 1s .35s cubic-bezier(.2,.8,.2,1); }
+.title .sub { font-size: 30px; color: #4a4450; opacity: 0; transform: translateY(20px); transition: all 1s .6s cubic-bezier(.2,.8,.2,1); }
+.title .pill { font-family: Bebas; font-size: 34px; letter-spacing: .1em; background: var(--ink); color: #fff; padding: 10px 26px 6px; border-radius: 40px; opacity: 0; transform: translateY(20px); transition: all 1s .85s cubic-bezier(.2,.8,.2,1); }
+.title.show .bigmark { transform: none; opacity: 1; } .title.show .bigword, .title.show .sub, .title.show .pill { opacity: 1; transform: none; }
+
+/* Toque y cursor */
+.tap { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(157,124,240,.35); border: 3px solid rgba(157,124,240,.9); z-index: 50; pointer-events: none; opacity: 0; }
+.tap.go { animation: tap .75s ease-out forwards; }
+@keyframes tap { 0% { opacity: 0; transform: scale(1.6); } 25% { opacity: 1; transform: scale(.85); } 100% { opacity: 0; transform: scale(1.8); } }
+.cursor { position: absolute; width: 30px; height: 30px; z-index: 60; pointer-events: none; transition: left .9s cubic-bezier(.4,0,.2,1), top .9s cubic-bezier(.4,0,.2,1), opacity .4s; opacity: 0; }
+.off { opacity: 0 !important; pointer-events: none; }
+.veil { position: absolute; inset: 0; background: var(--canvas); z-index: 100; transition: opacity .8s; pointer-events: none; }
+.title, .caption, .brand, .url, .bg { pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div><div class="grain"></div></div>
+
+<div class="brand off" id="brand"><div class="mark"><img src="connectart-logo-512.png" alt=""></div><div class="word">ConnectArt</div></div>
+<div class="url off" id="url">seguracaraj-afk.github.io/connectart</div>
+
+<div class="caption" id="caption"></div>
+
+<div class="phone off" id="phone" style="transform: translateY(120px)">
+  <div class="screen" id="screen">
+    <div class="island"></div>
+    <div class="status"><span>10:24</span><span class="ic"><i class="s"></i><i></i></span></div>
+    <iframe id="app" title="ConnectArt"></iframe>
+    <div class="layer chat off" id="chat">
+      <div class="top"><div class="av">L</div><div class="who"><b>Lucía · Colectivo</b><span>en línea</span></div></div>
+      <div class="msgs">
+        <div class="bubble" id="m1">¡Hola! ¿Sigues buscando gente para tu proyecto? 🎨</div>
+        <div class="bubble me" id="m2">Sí, me falta alguien de vídeo y sonido</div>
+        <div class="bubble" id="m3">Mira esto, aquí la vas a encontrar:
+          <a class="link" id="link"><div class="pv"><img src="connectart-logo-512.png" alt=""></div><div class="t"><b>ConnectArt</b><u>seguracaraj-afk.github.io/connectart</u></div></a>
+        </div>
+      </div>
+    </div>
+    <div class="layer home off" id="home">
+      <div class="clock">10:24</div><div class="date">miércoles, 16 de diciembre</div>
+      <div class="grid">
+        <div class="app"><i></i>Cámara</div><div class="app"><i></i>Fotos</div><div class="app"><i></i>Música</div><div class="app"><i></i>Notas</div>
+        <div class="app"><i></i>Mapas</div><div class="app"><i></i>Calendario</div><div class="app" id="icon"><img src="icon-192.png" alt="">ConnectArt</div><div class="app"><i></i>Ajustes</div>
+      </div>
+      <div class="dock"><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="browser off" id="browser" style="transform: translateY(120px)">
+  <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
+    <div class="addr">🔒 seguracaraj-afk.github.io/connectart</div></div>
+  <div class="vp"><iframe id="web" title="ConnectArt web"></iframe></div>
+</div>
+
+<div class="title off" id="title"><div class="stack">
+  <div class="bigmark"><img src="connectart-logo-512.png" alt=""></div>
+  <div class="bigword">ConnectArt</div>
+  <div class="sub" id="titleSub">Nosotros somos tú · Para todos los rincones del arte</div>
+  <div class="pill" id="titlePill">Las ideas crecen en compañía</div>
+</div></div>
+
+<div class="tap" id="tap"></div>
+<svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z" fill="#180D12" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<div class="veil" id="veil"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+window.S = {
+  wait,
+  show(id, on = true) { $(id).classList.toggle('off', !on); },
+  veil(on) { $('veil').style.opacity = on ? 1 : 0; },
+  async caption(kicker, title, text, narrow = false) {
+    const c = $('caption');
+    if (c.innerHTML) { c.classList.remove('show'); c.classList.add('hide'); await wait(450); }
+    c.className = 'caption' + (narrow ? ' narrow' : '');
+    c.innerHTML = `<span class="line"><span class="in d1 kicker">${kicker}</span></span>` +
+      title.split('|').map((t) => `<span class="line"><h1 class="in d2">${t}</h1></span>`).join('') +
+      (text ? `<span class="line"><p class="in d3">${text}</p></span>` : '');
+    void c.offsetWidth; c.classList.add('show');
+  },
+  async hideCaption() { const c = $('caption'); c.classList.remove('show'); c.classList.add('hide'); await wait(500); c.innerHTML = ''; },
+  phoneIn(x = 1180) { const p = $('phone'); p.style.left = x + 'px'; p.classList.remove('off'); p.style.transform = 'none'; },
+  phoneOut() { const p = $('phone'); p.classList.add('off'); p.style.transform = 'translateY(120px)'; },
+  phoneMove(x) { const p = $('phone'); p.style.transition = 'left 1.1s cubic-bezier(.2,.8,.2,1), transform 1.1s, opacity 1s'; p.style.left = x + 'px'; },
+  browserIn() { const b = $('browser'); b.classList.remove('off'); b.style.transform = 'none'; },
+  browserOut() { const b = $('browser'); b.classList.add('off'); b.style.transform = 'translateY(120px)'; },
+  bubble(id) { $(id).classList.add('on'); },
+  async titleCard(sub, pill) { if (sub) $('titleSub').textContent = sub; if (pill) $('titlePill').textContent = pill; const t = $('title'); t.classList.remove('off'); await wait(50); t.classList.add('show'); },
+  titleOut() { const t = $('title'); t.classList.add('off'); t.classList.remove('show'); },
+  tapAt(x, y) { const t = $('tap'); t.style.left = x + 'px'; t.style.top = y + 'px'; t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); },
+  cursorTo(x, y, show = true) { const c = $('cursor'); c.style.opacity = show ? 1 : 0; c.style.left = x + 'px'; c.style.top = y + 'px'; },
+  // Posición en el escenario de un punto del iframe del móvil
+  phonePoint(x, y) { const r = $('app').getBoundingClientRect(); return [r.left + x, r.top + y]; },
+  webPoint(x, y) { const r = $('web').getBoundingClientRect(); return [r.left + x * .78, r.top + y * .78]; },
+};
+</script>
+</body>
+</html>
