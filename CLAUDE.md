@@ -55,6 +55,9 @@ Proceso: rama de tema → PR a `desarrollo` (comprobaciones en verde) → el res
 | `NEXT_PUBLIC_STORAGE_SUFFIX` | Sufijo de la base IndexedDB (`-pruebas`) para no mezclar datos con producción |
 | `NEXT_PUBLIC_SUPABASE_*` | Futuro backend (ver `.env.example`) |
 
+## Material promocional
+- 16-12-2026 · Vídeo promocional (1920×1080, ~1 min 54 s) grabado sobre la app real con Playwright y montado con ffmpeg; música original generada por código (sin derechos de terceros). Los guiones viven fuera del repositorio (carpeta temporal de la sesión); si se quiere regenerar tras cambios, guardarlos en `herramientas/video/`.
+
 ## Entorno de Claude
 - Entorno cloud personal «connectart»: permite `seguracaraj-afk.github.io` (revisar la web en vivo) y `{a,b,c}.tile.openstreetmap.org` (mapa); su script de inicio ejecuta `npm ci`.
 - Las subidas de **ramas** funcionan; las de **etiquetas** no (por eso las copias de seguridad son ramas).
@@ -89,6 +92,7 @@ En el entorno cloud de Claude, Chromium ya está instalado y `@playwright/test` 
 3. **Fase 3 (mejoras):** proveedor de mapas con plan gratuito (las teselas de openstreetmap.org no permiten uso intensivo), textos legales RGPD, moderación, SEO (ahora `noindex`), dominio propio (de pago, opcional), analítica respetuosa con la privacidad, logo en alta resolución, traducción al inglés.
 
 ## Problemas conocidos
+- 16-12-2026 · **Arreglado en `desarrollo`, pendiente de pasar a producción con visto bueno:** en algunos Android la barra inferior tapaba las ventanas emergentes (p. ej. «Enviar solicitud»). Solución: portal a `<body>` en `Sheet` (`src/components/ui.tsx`) + prueba de recorrido.
 - Mapa: depende de `tile.openstreetmap.org` (solo apto para prototipo).
 - El logo es una ampliación de 150 px a 512 px: pedir el original en alta resolución (`public/brand/`).
 - `tests/e2e/recorridos.py` (Python, del autor original) apunta a `/usr/bin/google-chrome`; la prueba mantenida es `tests/e2e/humo.spec.ts`.
