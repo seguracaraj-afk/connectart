@@ -1,0 +1,12 @@
+// Alojamiento privado en Cloudflare Workers (solo archivos estáticos). El acceso lo controla Cloudflare Access,
+// que se configura en el panel de Cloudflare, no aquí.
+//   connectart          -> Presentación (rama main)
+//   connectart-pruebas  -> Pruebas (rama desarrollo)
+{
+  "name": "connectart",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false, // sin direcciones alternativas por versión
+  "assets": { "directory": "./out", "not_found_handling": "404-page" },
+  "env": { "pruebas": { "name": "connectart-pruebas" } }
+}

@@ -1,9 +1,9 @@
-// Servidor estático mínimo que sirve out/ bajo la misma ruta que GitHub Pages (p. ej. /connectart/).
+// Servidor estático mínimo que sirve out/ en la raíz o en la subcarpeta indicada.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
-const [port = '4173', base = '/connectart'] = process.argv.slice(2);
+const [port = '4173', base = ''] = process.argv.slice(2);
 const root = join(process.cwd(), 'out');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8' };
 

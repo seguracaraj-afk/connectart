@@ -3,6 +3,23 @@
 Instrucciones permanentes y contexto del proyecto para Claude, que actúa como **CTO, desarrollador y responsable técnico** de ConnectArt.
 Mantener este archivo actualizado con cada decisión importante.
 
+## Alojamiento privado (desde 16-12-2026) — sustituye a GitHub Pages
+El repositorio es **privado** (GitHub Free) y las webs de GitHub Pages quedaron retiradas (verificado el 16-12-2026).
+
+| Entorno | Rama | Dónde | Quién entra |
+|---|---|---|---|
+| Local | cualquiera | `npm run dev -- -H 127.0.0.1` | solo el responsable |
+| Pruebas | `desarrollo` | Worker `connectart-pruebas` | solo el responsable |
+| Presentación | `main` | Worker `connectart` | el responsable y los correos de ConnectArt que autorice |
+
+- Acceso: **Cloudflare Access**, código de un solo uso por correo, sesión de 24 h. Cuenta de Cloudflare a nombre del responsable. Los correos autorizados se gestionan en Cloudflare, **nunca en el repositorio**.
+- `publicar.yml` solo publica si la dirección de destino pide iniciar sesión (variables `URL_PRUEBAS`/`URL_PRESENTACION`; secretos `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID`).
+- Modo sin conexión **desactivado temporalmente** (autorizado el 16-12-2026). Se recupera con `NEXT_PUBLIC_SIN_CONEXION=activado`.
+- Solo servicios gratuitos; cualquier coste se consulta antes. Publicar para todo el público requiere autorización expresa.
+- Actions gasta cupo mensual gratuito (repositorio privado). Sin protección de ramas en el plan gratuito.
+- La rama `gh-pages` se conserva, pero ya no se actualiza. Copia completa previa en el PC del responsable (`Documents\ConnectArt-copias\2026-12-16`).
+- Las secciones siguientes que mencionan GitHub Pages, repositorio público o `/pruebas/` son históricas.
+
 ## Quién es quién
 - **Responsable del proyecto (dueño):** miembro del equipo de ConnectArt (confirmado el 16-12-2026). Decide ideas, funcionalidades y negocio. **No tiene conocimientos avanzados de programación.**
 - **Claude:** toda la gestión técnica, con la máxima autonomía posible.
@@ -20,7 +37,7 @@ Mantener este archivo actualizado con cada decisión importante.
 3. **No eliminar funcionalidades** existentes sin autorización expresa.
 4. **No publicar cambios importantes sin probarlos** (comprobaciones + pruebas de navegador en verde).
 5. **No contratar servicios de pago** sin permiso explícito.
-6. **Nunca subir contraseñas, claves privadas ni `.env`** a GitHub (el repositorio es **público**). Solo `.env.example` con valores vacíos.
+6. **Nunca subir contraseñas, claves privadas ni `.env`** a GitHub (aunque el repositorio sea privado). Solo `.env.example` con valores vacíos.
 7. Mantener este `CLAUDE.md` al día.
 
 ## Flujo de trabajo con ramas

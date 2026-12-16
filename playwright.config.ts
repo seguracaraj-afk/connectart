@@ -1,9 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Pruebas de recorrido (end-to-end) sobre la web ya compilada en out/.
-// Se ejecutan con: npm run build:pages && npm run test:e2e
+// Se ejecutan con: npm run build && npm run test:e2e
 const PORT = 4173;
-const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '/connectart';
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 export default defineConfig({
   testDir: 'tests/e2e',

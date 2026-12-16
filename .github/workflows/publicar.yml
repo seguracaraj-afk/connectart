@@ -1,11 +1,14 @@
-# Publicación automática en GitHub Pages.
+# Publicación automática en Cloudflare (privada, protegida con Cloudflare Access).
 #
-#   rama main        ->  https://seguracaraj-afk.github.io/connectart/          (producción)
-#   rama desarrollo  ->  https://seguracaraj-afk.github.io/connectart/pruebas/  (versión de pruebas)
+#   rama desarrollo  ->  connectart-pruebas   (Pruebas)
+#   rama main        ->  connectart           (Presentación)
 #
-# Compila las dos ramas, las prueba en el navegador y sube el resultado a la rama gh-pages,
-# que es la que GitHub Pages sirve (Settings -> Pages -> Deploy from a branch -> gh-pages).
-# Si alguna prueba falla, no se publica nada y la web sigue como estaba.
+# Necesita en GitHub (Settings -> Secrets and variables -> Actions):
+#   secretos:  CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+#   variables: URL_PRUEBAS, URL_PRESENTACION  (https://...workers.dev)
+#
+# Seguridad: ANTES de subir nada comprueba que la dirección de destino pide iniciar sesión en Access.
+# Si está abierta, no existe o falta configurarla, no se publica.
 name: Publicar
 
 on:
@@ -14,74 +17,61 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: publicar-pages
+  group: publicar-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   publicar:
     name: Compilar, probar y publicar
+    if: github.ref_name == 'main' || github.ref_name == 'desarrollo'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: 1
+      DESTINO: ${{ github.ref_name == 'main' && vars.URL_PRESENTACION || vars.URL_PRUEBAS }}
+      NEXT_PUBLIC_ENTORNO: ${{ github.ref_name == 'desarrollo' && 'pruebas' || '' }}
+      NEXT_PUBLIC_STORAGE_SUFFIX: ${{ github.ref_name == 'desarrollo' && '-pruebas' || '' }}
     steps:
-      - name: Descargar rama main (producción)
-        uses: actions/checkout@v7
-        with:
-          ref: main
-          path: prod
-      - name: Descargar rama desarrollo (pruebas)
-        uses: actions/checkout@v7
-        with:
-          ref: desarrollo
-          path: pruebas
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: pruebas/package-lock.json
-      - name: Instalar navegador de pruebas
-        run: cd pruebas && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+      - name: Revisión, pruebas unitarias y compilación
+        run: npm run check && npm run build
+      - name: Pruebas de recorrido en el navegador
+        run: npx playwright install --with-deps chromium && npm run test:e2e
 
-      - name: Producción (main)
+      - name: Comprobar que el destino está protegido
+        id: acceso
         run: |
-          mkdir -p site
-          if [ -f prod/package.json ]; then
-            cd prod
-            npm ci --no-audit --no-fund
-            npx playwright install chromium
-            npm run lint && npm run typecheck && npm test
-            NEXT_PUBLIC_BASE_PATH=/connectart npx next build
-            NEXT_PUBLIC_BASE_PATH=/connectart npx playwright test
-            cp -r out/. ../site/
-          else
-            # main todavía contiene la web ya compilada (versión anterior): se publica tal cual
-            rsync -a --exclude .git --exclude .github prod/ site/
+          if [ -z "$DESTINO" ]; then
+            echo "::warning::Falta la variable con la dirección de destino. No se publica."
+            echo "publicar=no" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          destino_login=$(curl -s -o /dev/null --max-time 30 -w '%{redirect_url}' "$DESTINO/")
+          case "$destino_login" in
+            https://*.cloudflareaccess.com/*) echo "publicar=si" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::$DESTINO no pide iniciar sesión en Cloudflare Access. No se publica."; exit 1 ;;
+          esac
 
-      - name: Pruebas (desarrollo) en /pruebas/
-        run: |
-          cd pruebas
-          npm run lint && npm run typecheck && npm test
-          NEXT_PUBLIC_BASE_PATH=/connectart/pruebas NEXT_PUBLIC_ENTORNO=pruebas NEXT_PUBLIC_STORAGE_SUFFIX=-pruebas npx next build
-          NEXT_PUBLIC_BASE_PATH=/connectart/pruebas npx playwright test
-          rm -rf ../site/pruebas && mkdir -p ../site/pruebas && cp -r out/. ../site/pruebas/
+      - name: Publicar en Cloudflare
+        if: steps.acceso.outputs.publicar == 'si'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.175.0 deploy --env="${{ github.ref_name == 'desarrollo' && 'pruebas' || '' }}"
 
-      - name: Subir a la rama gh-pages
+      - name: Comprobar que sigue protegido después de publicar
+        if: steps.acceso.outputs.publicar == 'si'
         run: |
-          cd site
-          touch .nojekyll
-          git init -q -b gh-pages
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -qm "Publicar web tras cambio en ${{ github.ref_name }} (${{ github.sha }})"
-          git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
-      - name: Resumen
-        run: |
-          echo "### Publicado" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Producción: https://seguracaraj-afk.github.io/connectart/" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Pruebas: https://seguracaraj-afk.github.io/connectart/pruebas/" >> "$GITHUB_STEP_SUMMARY"
+          sleep 20
+          for ruta in / /inicio/ /sw.js /manifest.webmanifest /brand/connectart-logo-512.png; do
+            r=$(curl -s -o /dev/null --max-time 30 -w '%{redirect_url}' "$DESTINO$ruta")
+            case "$r" in https://*.cloudflareaccess.com/*) echo "protegida: $ruta" ;; *) echo "::error::ABIERTA: $DESTINO$ruta"; exit 1 ;; esac
+          done

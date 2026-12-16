@@ -4,7 +4,7 @@ name: Comprobaciones
 
 on:
   push:
-    branches-ignore: [gh-pages]
+    branches-ignore: [gh-pages, main, desarrollo] # esas dos ya las comprueba «Publicar» (así se gastan menos minutos)
   pull_request:
   workflow_dispatch:
 
@@ -32,8 +32,8 @@ jobs:
         run: npm run lint && npm run typecheck
       - name: Pruebas unitarias
         run: npm test
-      - name: Compilar para GitHub Pages
-        run: npm run build:pages
+      - name: Compilar
+        run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: 1
       - name: Instalar navegador de pruebas
