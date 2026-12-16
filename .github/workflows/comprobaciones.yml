@@ -1,0 +1,49 @@
+# Comprobaciones automáticas: se ejecutan en cada cambio subido y en cada propuesta de cambio (pull request).
+# Si algo falla, GitHub lo marca en rojo y el cambio no debe incorporarse a producción.
+name: Comprobaciones
+
+on:
+  push:
+    branches-ignore: [gh-pages]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: comprobaciones-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  comprobar:
+    name: Revisión, pruebas y compilación
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+      - name: Revisión de estilo y tipos
+        run: npm run lint && npm run typecheck
+      - name: Pruebas unitarias
+        run: npm test
+      - name: Compilar para GitHub Pages
+        run: npm run build:pages
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+      - name: Instalar navegador de pruebas
+        run: npx playwright install --with-deps chromium
+      - name: Pruebas de recorrido en el navegador
+        run: npm run test:e2e
+      - name: Guardar informe si fallan las pruebas
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-pruebas
+          path: playwright-report/
+          retention-days: 7

@@ -1,0 +1,87 @@
+# Publicación automática en GitHub Pages.
+#
+#   rama main        ->  https://seguracaraj-afk.github.io/connectart/          (producción)
+#   rama desarrollo  ->  https://seguracaraj-afk.github.io/connectart/pruebas/  (versión de pruebas)
+#
+# Compila las dos ramas, las prueba en el navegador y sube el resultado a la rama gh-pages,
+# que es la que GitHub Pages sirve (Settings -> Pages -> Deploy from a branch -> gh-pages).
+# Si alguna prueba falla, no se publica nada y la web sigue como estaba.
+name: Publicar
+
+on:
+  push:
+    branches: [main, desarrollo]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar-pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Compilar, probar y publicar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - name: Descargar rama main (producción)
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: prod
+      - name: Descargar rama desarrollo (pruebas)
+        uses: actions/checkout@v7
+        with:
+          ref: desarrollo
+          path: pruebas
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: pruebas/package-lock.json
+      - name: Instalar navegador de pruebas
+        run: cd pruebas && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+
+      - name: Producción (main)
+        run: |
+          mkdir -p site
+          if [ -f prod/package.json ]; then
+            cd prod
+            npm ci --no-audit --no-fund
+            npx playwright install chromium
+            npm run lint && npm run typecheck && npm test
+            NEXT_PUBLIC_BASE_PATH=/connectart npx next build
+            NEXT_PUBLIC_BASE_PATH=/connectart npx playwright test
+            cp -r out/. ../site/
+          else
+            # main todavía contiene la web ya compilada (versión anterior): se publica tal cual
+            rsync -a --exclude .git --exclude .github prod/ site/
+          fi
+
+      - name: Pruebas (desarrollo) en /pruebas/
+        run: |
+          cd pruebas
+          npm run lint && npm run typecheck && npm test
+          NEXT_PUBLIC_BASE_PATH=/connectart/pruebas NEXT_PUBLIC_ENTORNO=pruebas NEXT_PUBLIC_STORAGE_SUFFIX=-pruebas npx next build
+          NEXT_PUBLIC_BASE_PATH=/connectart/pruebas npx playwright test
+          rm -rf ../site/pruebas && mkdir -p ../site/pruebas && cp -r out/. ../site/pruebas/
+
+      - name: Subir a la rama gh-pages
+        run: |
+          cd site
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Publicar web tras cambio en ${{ github.ref_name }} (${{ github.sha }})"
+          git push -fq "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
+      - name: Resumen
+        run: |
+          echo "### Publicado" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Producción: https://seguracaraj-afk.github.io/connectart/" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Pruebas: https://seguracaraj-afk.github.io/connectart/pruebas/" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,87 @@
+# CLAUDE.md — ConnectArt
+
+Instrucciones permanentes y contexto del proyecto para Claude, que actúa como **CTO, desarrollador y responsable técnico** de ConnectArt.
+Mantener este archivo actualizado con cada decisión importante.
+
+## Quién es quién
+- **Responsable del proyecto (dueño):** miembro del equipo de ConnectArt (confirmado el 16-12-2026). Decide ideas, funcionalidades y negocio. **No tiene conocimientos avanzados de programación.**
+- **Claude:** toda la gestión técnica, con la máxima autonomía posible.
+
+## Cómo comunicarse con el responsable
+- Siempre en **español**, de forma **clara y sencilla**, sin jerga (o explicándola).
+- Ejecutar directamente todo lo que se pueda; no limitarse a dar instrucciones o código.
+- Si hace falta un permiso, acceso o acción suya: decir **exactamente** qué hacer, paso a paso (dónde pulsar).
+- Ser proactivo: proponer mejoras aunque no se pidan.
+- Después de cada cambio, darle una forma de **ver y probar** la app (enlace a /pruebas/ o capturas).
+
+## Reglas permanentes (no negociables)
+1. Conservar siempre una **versión estable y recuperable** (etiquetas `vX.Y.Z` en git).
+2. Trabajar en **ramas independientes**; nunca directamente en `main`.
+3. **No eliminar funcionalidades** existentes sin autorización expresa.
+4. **No publicar cambios importantes sin probarlos** (comprobaciones + pruebas de navegador en verde).
+5. **No contratar servicios de pago** sin permiso explícito.
+6. **Nunca subir contraseñas, claves privadas ni `.env`** a GitHub (el repositorio es **público**). Solo `.env.example` con valores vacíos.
+7. Mantener este `CLAUDE.md` al día.
+
+## Flujo de trabajo con ramas
+| Rama | Para qué | Se publica en |
+|---|---|---|
+| `main` | Producción (lo que ven los usuarios) | https://seguracaraj-afk.github.io/connectart/ |
+| `desarrollo` | Versión de pruebas, integra los cambios antes de producción | https://seguracaraj-afk.github.io/connectart/pruebas/ |
+| `claude/<tema>` o `mejora/<tema>` | Cada cambio concreto | — (se fusiona en `desarrollo`) |
+| `gh-pages` | **Generada automáticamente**. No tocar a mano | Es lo que sirve GitHub Pages |
+
+Proceso: rama de tema → PR a `desarrollo` (comprobaciones en verde) → el responsable lo prueba en `/pruebas/` → PR `desarrollo` → `main` con su visto bueno → etiqueta de versión.
+
+## Automatizaciones (GitHub Actions)
+- `.github/workflows/comprobaciones.yml`: en cada push/PR → lint, tipos, pruebas unitarias, compilación y pruebas de recorrido (Playwright, móvil y escritorio).
+- `.github/workflows/publicar.yml`: en cada push a `main` o `desarrollo` → compila ambas, las prueba y publica en `gh-pages` (producción en la raíz y pruebas en `/pruebas/`). Si algo falla, no publica.
+  - Transición: mientras `main` no tenga `package.json` (web antigua ya compilada), se publica tal cual.
+- `.github/dependabot.yml`: actualizaciones semanales de dependencias, siempre contra `desarrollo`.
+- Repositorio público ⇒ minutos de Actions gratuitos.
+
+## Stack y estructura
+- Next.js 16 (App Router, **exportación estática** `output: 'export'`), React 19, TypeScript, Tailwind CSS 4, Motion, Lucide, Zustand (persistencia en IndexedDB), Leaflet + OpenStreetMap.
+- `src/app/` rutas (`(app)/` = pantallas con sesión), `src/components/`, `src/lib/` (store, tipos, matching, datos demo, i18n).
+- `supabase/migrations/` esquema (27 tablas) y políticas RLS, **aún no desplegados** en ningún proyecto Supabase.
+- Las fichas usan `?id=` en vez de rutas dinámicas (requisito de la exportación estática).
+
+### Variables de entorno de compilación
+| Variable | Uso |
+|---|---|
+| `NEXT_PUBLIC_BASE_PATH` | Subruta de publicación: `/connectart` (producción) o `/connectart/pruebas` |
+| `NEXT_PUBLIC_ENTORNO` | `pruebas` muestra la franja amarilla «Versión de pruebas» |
+| `NEXT_PUBLIC_STORAGE_SUFFIX` | Sufijo de la base IndexedDB (`-pruebas`) para no mezclar datos con producción |
+| `NEXT_PUBLIC_SUPABASE_*` | Futuro backend (ver `.env.example`) |
+
+## Comandos
+```bash
+npm ci                 # instalar dependencias
+npm run dev            # desarrollo en http://localhost:3000
+npm run check          # lint + tipos + pruebas unitarias
+npm run build:pages    # compilar para GitHub Pages (/connectart) en out/
+npm run test:e2e       # pruebas de navegador sobre out/ (compilar antes)
+```
+En el entorno cloud de Claude, Chromium ya está instalado y `@playwright/test` está fijado a la misma versión (1.63.0); si cambia, usar `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+
+## Estado actual (16-12-2026)
+- Prototipo funcional **sin backend**: todos los datos viven en el navegador (IndexedDB). Datos de demo ficticios marcados «Demo».
+- Registro/inicio de sesión **simulados** (la contraseña no se guarda ni se comprueba). Botón «Activar panel de administración (solo demo)» en Ajustes.
+- Versión publicada antigua (v0.1.0, sin logo oficial) guardada en la etiqueta `v0.1.0-publicada`.
+- El código fuente (v0.2.0, con logo de Instagram, Poppins y Bebas Neue) se importó en la rama `desarrollo`.
+- El responsable es del equipo de ConnectArt ⇒ autorizado el uso del nombre y el logo.
+
+## Decisiones tomadas
+- 16-12-2026 · Alojamiento en **GitHub Pages desde la rama `gh-pages`** generada por Actions (gratis, sin cambiar de proveedor). Versión de pruebas en `/pruebas/` para que el responsable pruebe antes de publicar.
+- 16-12-2026 · Backend previsto: **Supabase (plan gratuito)** — Auth, PostgreSQL con RLS, Storage, Realtime. Pendiente de aprobación y de crear la cuenta.
+- 16-12-2026 · El repositorio sigue siendo **público** (necesario para Pages gratis); por eso ninguna clave secreta puede ir en el código.
+
+## Pendiente / hoja de ruta
+1. **Fase 1 (base sólida):** subir rama `desarrollo`, activar Pages desde `gh-pages`, revisar y publicar v0.2.0 en producción.
+2. **Fase 2 (app real):** Supabase (cuentas reales con verificación de correo y recuperación de contraseña, chat en tiempo real, subida de archivos, roles de administrador seguros, copias de seguridad), quitar el botón de admin de demo.
+3. **Fase 3 (mejoras):** proveedor de mapas con plan gratuito (las teselas de openstreetmap.org no permiten uso intensivo), textos legales RGPD, moderación, SEO (ahora `noindex`), dominio propio (de pago, opcional), analítica respetuosa con la privacidad, logo en alta resolución, traducción al inglés.
+
+## Problemas conocidos
+- Mapa: depende de `tile.openstreetmap.org` (solo apto para prototipo).
+- El logo es una ampliación de 150 px a 512 px: pedir el original en alta resolución (`public/brand/`).
+- `tests/e2e/recorridos.py` (Python, del autor original) apunta a `/usr/bin/google-chrome`; la prueba mantenida es `tests/e2e/humo.spec.ts`.

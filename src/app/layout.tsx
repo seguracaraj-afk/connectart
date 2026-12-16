@@ -12,6 +12,8 @@ import { Toasts } from '@/components/ui';
 import { SWRegister } from '@/components/SWRegister';
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH || '';
+// En la versión de pruebas se muestra una franja para no confundirla con la publicada.
+const isTestBuild = process.env.NEXT_PUBLIC_ENTORNO === 'pruebas';
 
 export const metadata: Metadata = {
   title: { default: 'ConnectArt — Para todos los rincones del arte', template: '%s · ConnectArt' },
@@ -29,6 +31,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="es-ES" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>
+        {isTestBuild && (
+          <div role="note" className="sticky top-0 z-[80] bg-[#F5F5AF] px-3 py-1 text-center text-xs font-semibold text-[#180D12]">
+            Versión de pruebas · los cambios aún no están publicados
+          </div>
+        )}
         <ThemeSync />
         {children}
         <Toasts />

@@ -4,3 +4,11 @@ out
 .env.local
 *.tsbuildinfo
 next-env.d.ts
+
+# Claves y variables locales: nunca se suben a GitHub
+.env
+.env*.local
+
+# Resultados de pruebas
+test-results/
+playwright-report/

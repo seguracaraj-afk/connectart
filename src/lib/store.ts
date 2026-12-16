@@ -18,10 +18,12 @@ export const uid = (p = 'id') => `${p}-${Date.now().toString(36)}${Math.random()
 const now = () => new Date().toISOString();
 
 // ---------- Almacenamiento IndexedDB (con respaldo en memoria) ----------
+// La versión de pruebas (/pruebas/) usa otro nombre de base de datos para no mezclar sus datos con los de producción.
+const STORAGE_SUFFIX = process.env.NEXT_PUBLIC_STORAGE_SUFFIX || '';
 const memory = new Map<string, string>();
 function idb(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
-    const r = indexedDB.open('connectart', 1);
+    const r = indexedDB.open(`connectart${STORAGE_SUFFIX}`, 1);
     r.onupgradeneeded = () => r.result.createObjectStore('kv');
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
